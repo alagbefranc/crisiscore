@@ -1,6 +1,7 @@
 #!/bin/bash
+set -e
 
-echo "🚀 Setting up CrisisCore environment..."
+echo "🚀 Setting up CrisisCore development environment..."
 
 # Install Poetry
 echo "📦 Installing Poetry..."
@@ -8,21 +9,8 @@ curl -sSL https://install.python-poetry.org | python3 -
 export PATH="/home/codespace/.local/bin:$PATH"
 echo 'export PATH="/home/codespace/.local/bin:$PATH"' >> ~/.bashrc
 
-# Install MongoDB
-echo "🗄️  Installing MongoDB..."
-sudo apt-get update
-sudo apt-get install -y gnupg curl
-curl -fsSL https://www.mongodb.org/static/pgp/server-7.0.asc | \
-  sudo gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
-echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/7.0 multiverse" | \
-  sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list
-sudo apt-get update
-sudo apt-get install -y mongodb-org
-
-# Start MongoDB
-echo "🔄 Starting MongoDB..."
-sudo systemctl start mongod
-sudo systemctl enable mongod
+# Note: MongoDB will run in Docker container via docker-compose
+echo "ℹ️  MongoDB will run in Docker container (use docker-compose up)"
 
 # Install Backend Dependencies
 echo "🐍 Installing backend dependencies..."
