@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build: ./backend
+    container_name: crisiscore-backend
+    volumes:
+      # Mount code - changes apply instantly! ✨
+      - ./backend:/app
+      - /app/.venv  # Exclude venv from mount
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGODB_URL=mongodb://mongodb:27017/crisiscore
+      - ENVIRONMENT=development
+    command: poetry run uvicorn app.main:app --reload --host 0.0.0.0
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    container_name: crisiscore-frontend
+    volumes:
+      # Mount code - changes apply instantly! ✨
+      - ./frontend:/app
+      - /app/node_modules  # Exclude node_modules
+      - /app/.next  # Exclude build cache
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+    command: npm run dev
+    restart: unless-stopped
+
+  # MongoDB
+  mongodb:
+    image: mongo:7.0
+    container_name: crisiscore-mongodb
+    volumes:
+      - mongodb_data:/data/db
+    ports:
+      - "27017:27017"
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
